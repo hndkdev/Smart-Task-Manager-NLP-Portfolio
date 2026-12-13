@@ -1,0 +1,32 @@
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+**/venv/
+**/.venv/
+
+# Python cache and tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local data and trained artifacts (including any survey-derived data)
+backend/data/
+backend/models/
+backend/*.db
+backend/*.sqlite
+backend/*.sqlite3
+*.pkl
+*.pickle
+*survey*.csv
+*survei*.csv
+
+# Local/editor/OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

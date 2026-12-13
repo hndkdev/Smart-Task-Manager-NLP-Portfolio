@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Smart Task Manager</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-icon">📋</div>
+      <span class="sidebar-brand-name">Smart Task</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="setFilter('all')">
+        <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+        Semua Tugas
+      </button>
+      <button class="nav-item" onclick="setFilter('Tugas Kuliah')">
+        <i class="ti ti-book" aria-hidden="true"></i>
+        Tugas Kuliah
+      </button>
+      <button class="nav-item" onclick="setFilter('Praktikum')">
+        <i class="ti ti-flask" aria-hidden="true"></i>
+        Praktikum
+      </button>
+      <button class="nav-item" onclick="setFilter('Ujian')">
+        <i class="ti ti-writing" aria-hidden="true"></i>
+        Ujian
+      </button>
+      <button class="nav-item" onclick="setFilter('Organisasi')">
+        <i class="ti ti-users" aria-hidden="true"></i>
+        Organisasi
+      </button>
+      <button class="nav-item" onclick="setFilter('done')">
+        <i class="ti ti-circle-check" aria-hidden="true"></i>
+        Tugas Selesai
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="sidebar-avatar">MH</div>
+        <div>
+          <div class="user-name" id="sidebar-username">Mahasiswa</div>
+          <div class="user-role">Smart Task Manager</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Dashboard Tugas</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-ghost" onclick="handleLogout()">
+          <i class="ti ti-logout" aria-hidden="true"></i>
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <!-- Body -->
+    <main class="page-body">
+
+      <!-- Statistik -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-label">Total Tugas</div>
+          <div class="stat-card-num purple" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Belum Selesai</div>
+          <div class="stat-card-num red" id="stat-pending">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Selesai</div>
+          <div class="stat-card-num green" id="stat-done">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Prioritas Tinggi</div>
+          <div class="stat-card-num amber" id="stat-high">0</div>
+        </div>
+      </div>
+
+      <!-- Input Task -->
+      <div class="input-area">
+        <p class="section-title" style="margin-bottom:12px">
+          <i class="ti ti-sparkles" style="color:var(--purple);margin-right:6px" aria-hidden="true"></i>
+          Tambah Tugas Baru
+        </p>
+
+        <div class="alert alert-error" id="alert-predict-error" role="alert">
+          <i class="ti ti-alert-circle" aria-hidden="true"></i>
+          <span id="alert-predict-error-text"></span>
+        </div>
+
+        <div class="input-row">
+          <textarea
+            id="task-input"
+            placeholder="Deskripsikan tugas kamu... contoh: Laporan akhir Pemrograman Web harus dikumpulkan Jumat ini"
+            rows="2"
+          ></textarea>
+          <button class="predict-btn" id="btn-predict" onclick="handleAddTask()">
+            <span class="spinner" id="spinner-predict"></span>
+            <i class="ti ti-brain" id="icon-predict" aria-hidden="true"></i>
+            <span id="text-predict">Prediksi & Simpan</span>
+          </button>
+        </div>
+        <p style="font-size:12px;color:var(--text-hint);margin-top:8px">
+          <i class="ti ti-info-circle" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>
+          AI akan otomatis menentukan kategori dan prioritas tugas berdasarkan deskripsi kamu
+        </p>
+      </div>
+
+      <!-- Search -->
+      <div style="position:relative;margin-bottom:12px">
+        <i class="ti ti-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-hint);font-size:16px;pointer-events:none" aria-hidden="true"></i>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Cari tugas..."
+          oninput="handleSearch(this.value)"
+          style="padding-left:38px;border-radius:var(--radius-md)"
+        />
+      </div>
+
+      <!-- Filter -->
+      <div class="filter-row">
+        <span style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-right:4px">Filter:</span>
+        <button class="filter-chip active" id="chip-all"    onclick="setPriorityFilter('all')">Semua</button>
+        <button class="filter-chip"        id="chip-Tinggi" onclick="setPriorityFilter('Tinggi')">🔴 Tinggi</button>
+        <button class="filter-chip"        id="chip-Sedang" onclick="setPriorityFilter('Sedang')">🟡 Sedang</button>
+        <button class="filter-chip"        id="chip-Rendah" onclick="setPriorityFilter('Rendah')">🟢 Rendah</button>
+      </div>
+
+      <!-- Daftar Task -->
+      <div id="task-list-wrap">
+        <div class="loading-state" id="loading-tasks">
+          <i class="ti ti-loader-2" style="font-size:24px;display:block;margin-bottom:8px;animation:spin 1s linear infinite" aria-hidden="true"></i>
+          Memuat tugas...
+        </div>
+        <div class="task-list" id="task-list"></div>
+        <div class="empty-state" id="empty-state" style="display:none">
+          <i class="ti ti-clipboard-off" aria-hidden="true"></i>
+          <p style="font-weight:600;margin-bottom:6px">Belum ada tugas</p>
+          <p>Tambahkan tugas pertama kamu di atas</p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- Bottom Navigation (mobile) -->
+<nav class="bottom-nav" aria-label="Navigasi bawah">
+  <div class="bottom-nav-items">
+    <button class="bottom-nav-item active" id="bnav-all" onclick="setFilterMobile('all', this)">
+      <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+      Semua
+    </button>
+    <button class="bottom-nav-item" id="bnav-kuliah" onclick="setFilterMobile('Tugas Kuliah', this)">
+      <i class="ti ti-book" aria-hidden="true"></i>
+      Kuliah
+    </button>
+    <button class="bottom-nav-item" id="bnav-ujian" onclick="setFilterMobile('Ujian', this)">
+      <i class="ti ti-writing" aria-hidden="true"></i>
+      Ujian
+    </button>
+    <button class="bottom-nav-item" id="bnav-praktikum" onclick="setFilterMobile('Praktikum', this)">
+      <i class="ti ti-flask" aria-hidden="true"></i>
+      Praktikum
+    </button>
+    <button class="bottom-nav-item" id="bnav-done" onclick="setFilterMobile('done', this)">
+      <i class="ti ti-circle-check" aria-hidden="true"></i>
+      Tugas Selesai
+    </button>
+  </div>
+</nav>
+
+<!-- Modal Edit Task -->
+<div id="modal-edit" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center">
+  <div class="card" style="padding:24px;max-width:480px;width:90%;animation:fadeIn .2s ease">
+    <p style="font-size:16px;font-weight:700;margin-bottom:6px">Edit Tugas</p>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">Sistem akan memprediksi ulang kategori dan prioritas setelah disimpan.</p>
+
+    <div class="alert alert-error" id="alert-edit-error" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>
+      <span id="alert-edit-error-text"></span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="edit-input">Deskripsi Tugas</label>
+      <textarea id="edit-input" rows="3" placeholder="Tulis ulang deskripsi tugas..." style="resize:vertical"></textarea>
+    </div>
+
+    <!-- Preview hasil prediksi ulang -->
+    <div id="edit-preview" style="display:none;background:var(--purple-light);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:16px;font-size:13px">
+      <p style="font-weight:600;color:var(--purple);margin-bottom:6px">
+        <i class="ti ti-brain" style="font-size:13px;margin-right:4px" aria-hidden="true"></i>
+        Hasil Prediksi Baru
+      </p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="badge badge-purple" id="preview-kategori"></span>
+        <span class="badge" id="preview-prioritas"></span>
+        <span class="badge badge-gray" id="preview-conf"></span>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn-ghost" style="flex:1" onclick="closeEditModal()">Batal</button>
+      <button id="btn-save-edit" style="flex:1;padding:10px;background:var(--purple);color:#fff;border-radius:var(--radius-md);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px" onclick="confirmEdit()">
+        <span class="spinner" id="spinner-edit"></span>
+        <i class="ti ti-brain" id="icon-edit" style="font-size:15px" aria-hidden="true"></i>
+        <span id="text-edit">Prediksi Ulang & Simpan</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus -->
+<div id="modal-delete" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center">
+  <div class="card" style="padding:24px;max-width:380px;width:90%;animation:fadeIn .2s ease">
+    <p style="font-size:16px;font-weight:700;margin-bottom:8px">Hapus Tugas?</p>
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:20px" id="modal-delete-desc"></p>
+    <div style="display:flex;gap:10px">
+      <button class="btn-ghost" style="flex:1" onclick="closeDeleteModal()">Batal</button>
+      <button id="btn-confirm-delete" style="flex:1;padding:10px;background:var(--red);color:#fff;border-radius:var(--radius-md);font-size:14px;font-weight:600" onclick="confirmDelete()">
+        <span class="spinner" id="spinner-delete"></span>
+        <span id="text-delete">Hapus</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>

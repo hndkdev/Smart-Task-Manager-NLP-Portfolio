@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk — Smart Task Manager</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- Kiri: Branding -->
+  <div class="login-left">
+    <div class="brand">
+      <div class="brand-icon">📋</div>
+      <span class="brand-name">Smart Task Manager</span>
+    </div>
+
+    <h1 class="login-hero-title">Kelola tugas kuliah<br>lebih cerdas dengan AI</h1>
+    <p class="login-hero-sub">
+      Sistem manajemen tugas berbasis Natural Language Processing yang secara otomatis mengklasifikasikan dan menentukan prioritas tugas akademik kamu.
+    </p>
+
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-dot"><i class="ti ti-brain" style="font-size:14px;color:#fff" aria-hidden="true"></i></div>
+        Klasifikasi otomatis — Tugas Kuliah, Praktikum, Ujian, Organisasi
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot"><i class="ti ti-arrow-up-circle" style="font-size:14px;color:#fff" aria-hidden="true"></i></div>
+        Penentuan prioritas Tinggi, Sedang, Rendah secara real-time
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot"><i class="ti ti-check" style="font-size:14px;color:#fff" aria-hidden="true"></i></div>
+        Berbasis SVM + TF-IDF dengan preprocessing Sastrawi
+      </div>
+    </div>
+  </div>
+
+  <!-- Kanan: Form -->
+  <div class="login-right">
+    <div class="login-box">
+
+      <div class="tab-switch" role="tablist">
+        <button class="tab-btn active" id="tab-login" role="tab" aria-selected="true" onclick="switchTab('login')">Masuk</button>
+        <button class="tab-btn" id="tab-register" role="tab" aria-selected="false" onclick="switchTab('register')">Daftar</button>
+      </div>
+
+      <!-- Alert -->
+      <div class="alert alert-error" id="alert-error" role="alert">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <span id="alert-error-text"></span>
+      </div>
+      <div class="alert alert-success" id="alert-success" role="alert">
+        <i class="ti ti-circle-check" aria-hidden="true"></i>
+        <span id="alert-success-text"></span>
+      </div>
+
+      <!-- Form Login -->
+      <div id="form-login">
+        <h2>Selamat datang</h2>
+        <p class="sub">Masuk untuk mengelola tugas akademik kamu</p>
+
+        <div class="form-group">
+          <label class="form-label" for="login-username">Username</label>
+          <input type="text" id="login-username" placeholder="Masukkan username" autocomplete="username" />
+          <span class="form-error" id="err-login-username">Username tidak boleh kosong</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div style="position:relative">
+            <input type="password" id="login-password" placeholder="Masukkan password" autocomplete="current-password" style="padding-right:44px" />
+            <button type="button" onclick="togglePassword('login-password', this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;color:var(--text-hint);font-size:18px;padding:0" aria-label="Tampilkan password">
+              <i class="ti ti-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="form-error" id="err-login-password">Password tidak boleh kosong</span>
+        </div>
+
+        <button class="btn-primary" id="btn-login" onclick="handleLogin()">
+          <span class="spinner" id="spinner-login"></span>
+          <span id="btn-login-text">Masuk</span>
+        </button>
+
+        <p style="text-align:center;font-size:13px;color:var(--text-secondary);margin-top:20px">
+          Belum punya akun?
+          <a href="#" onclick="switchTab('register');return false" style="font-weight:600">Daftar sekarang</a>
+        </p>
+      </div>
+
+      <!-- Form Register -->
+      <div id="form-register" style="display:none">
+        <h2>Buat akun baru</h2>
+        <p class="sub">Daftar untuk mulai mengelola tugas akademik kamu</p>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-username">Username</label>
+          <input type="text" id="reg-username" placeholder="Buat username unik" autocomplete="username" />
+          <span class="form-hint">Minimal 3 karakter, tanpa spasi</span>
+          <span class="form-error" id="err-reg-username">Username minimal 3 karakter</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <div style="position:relative">
+            <input type="password" id="reg-password" placeholder="Buat password" autocomplete="new-password" style="padding-right:44px" />
+            <button type="button" onclick="togglePassword('reg-password', this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;color:var(--text-hint);font-size:18px;padding:0" aria-label="Tampilkan password">
+              <i class="ti ti-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="form-hint">Minimal 6 karakter</span>
+          <span class="form-error" id="err-reg-password">Password minimal 6 karakter</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-confirm">Konfirmasi Password</label>
+          <input type="password" id="reg-confirm" placeholder="Ulangi password" autocomplete="new-password" />
+          <span class="form-error" id="err-reg-confirm">Password tidak cocok</span>
+        </div>
+
+        <button class="btn-primary" id="btn-register" onclick="handleRegister()">
+          <span class="spinner" id="spinner-register"></span>
+          <span id="btn-register-text">Daftar</span>
+        </button>
+
+        <p style="text-align:center;font-size:13px;color:var(--text-secondary);margin-top:20px">
+          Sudah punya akun?
+          <a href="#" onclick="switchTab('login');return false" style="font-weight:600">Masuk di sini</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API = `http://${window.location.hostname}:8000/api/v1`;
+
+// Redirect jika sudah login
+if (localStorage.getItem('stm_token')) {
+  window.location.href = 'index.html';
+}
+
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('form-login').style.display    = isLogin ? 'block' : 'none';
+  document.getElementById('form-register').style.display = isLogin ? 'none'  : 'block';
+  document.getElementById('tab-login').classList.toggle('active', isLogin);
+  document.getElementById('tab-register').classList.toggle('active', !isLogin);
+  hideAlert();
+}
+
+function togglePassword(id, btn) {
+  const input = document.getElementById(id);
+  const isText = input.type === 'text';
+  input.type = isText ? 'password' : 'text';
+  btn.querySelector('i').className = isText ? 'ti ti-eye' : 'ti ti-eye-off';
+}
+
+function showAlert(type, msg) {
+  hideAlert();
+  const el = document.getElementById(`alert-${type}`);
+  document.getElementById(`alert-${type}-text`).textContent = msg;
+  el.classList.add('show');
+}
+
+function hideAlert() {
+  document.getElementById('alert-error').classList.remove('show');
+  document.getElementById('alert-success').classList.remove('show');
+}
+
+function showError(id, show) {
+  document.getElementById(id).classList.toggle('show', show);
+}
+
+function setLoading(btn, spinner, text, loading) {
+  document.getElementById(btn).disabled = loading;
+  document.getElementById(spinner).classList.toggle('show', loading);
+  document.getElementById(text).style.display = loading ? 'none' : 'inline';
+}
+
+async function handleLogin() {
+  hideAlert();
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  let valid = true;
+
+  showError('err-login-username', !username);
+  showError('err-login-password', !password);
+  if (!username || !password) return;
+
+  setLoading('btn-login', 'spinner-login', 'btn-login-text', true);
+
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      showAlert('error', data.detail || 'Login gagal. Periksa username dan password.');
+      return;
+    }
+
+    localStorage.setItem('stm_token', data.token);
+    localStorage.setItem('stm_username', data.username);
+    window.location.href = 'index.html';
+
+  } catch (e) {
+    showAlert('error', 'Tidak dapat terhubung ke server. Pastikan server berjalan.');
+  } finally {
+    setLoading('btn-login', 'spinner-login', 'btn-login-text', false);
+  }
+}
+
+async function handleRegister() {
+  hideAlert();
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const confirm  = document.getElementById('reg-confirm').value;
+
+  const errUser = username.length < 3;
+  const errPass = password.length < 6;
+  const errConf = password !== confirm;
+
+  showError('err-reg-username', errUser);
+  showError('err-reg-password', errPass);
+  showError('err-reg-confirm',  errConf);
+  if (errUser || errPass || errConf) return;
+
+  setLoading('btn-register', 'spinner-register', 'btn-register-text', true);
+
+  try {
+    const res = await fetch(`${API}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      showAlert('error', data.detail || 'Registrasi gagal. Coba username lain.');
+      return;
+    }
+
+    showAlert('success', `Akun berhasil dibuat! Silakan masuk dengan username "${username}".`);
+    setTimeout(() => switchTab('login'), 1800);
+
+  } catch (e) {
+    showAlert('error', 'Tidak dapat terhubung ke server. Pastikan server berjalan.');
+  } finally {
+    setLoading('btn-register', 'spinner-register', 'btn-register-text', false);
+  }
+}
+
+// Submit dengan Enter
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const loginVisible = document.getElementById('form-login').style.display !== 'none';
+  loginVisible ? handleLogin() : handleRegister();
+});
+</script>
+
+</body>
+</html>
