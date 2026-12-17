@@ -2,7 +2,7 @@
 
 Smart Task Manager adalah aplikasi web manajemen tugas mahasiswa yang mengotomatiskan pengelompokan kategori dan penentuan prioritas tugas menggunakan Natural Language Processing (NLP). Pengguna cukup menulis deskripsi tugas dalam bahasa Indonesia, dan sistem akan memprediksi kategori serta tingkat prioritasnya secara otomatis lewat model TF-IDF + Support Vector Machine (SVM).
 
-Proyek ini dikembangkan sebagai bagian dari skripsi *"Implementasi Integrasi Model Natural Language Processing Berbasis REST API pada Aplikasi Web Smart Task Manager untuk Otomatisasi Manajemen Tugas Mahasiswa."*
+Proyek ini dikembangkan sebagai bagian dari proyek skripsi tentang klasifikasi tugas akademik menggunakan TF-IDF dan Support Vector Machine (SVM) melalui REST API.
 
 > **Catatan portofolio dan privasi:** repositori publik ini ditujukan untuk demonstrasi dengan data sintetis. Data survei responden, dataset hasil olahan, database lokal, model hasil pelatihan, dan file konfigurasi lokal tidak disertakan. Akurasi dari model demo sintetis bukan hasil penelitian skripsi dan tidak boleh digunakan untuk mengklaim performa pada data responden.
 
@@ -16,13 +16,15 @@ sehingga mahasiswa tidak perlu menentukan kategori dan prioritas secara manual s
 
 ## Fitur Utama
 
-- Registrasi dan login mahasiswa dengan password yang disimpan dalam bentuk hash (SHA-256)
+- Registrasi dan login untuk demonstrasi alur aplikasi
 - Sesi login berbasis token sementara (in-memory), dikirim lewat header `token`
 - Penambahan tugas baru dengan prediksi kategori, prioritas, dan skor keyakinan (confidence) secara otomatis
 - Daftar tugas dengan filter berdasarkan kategori, prioritas, dan status selesai, terurut berdasarkan prioritas
 - Edit status (selesai/belum) dan hapus tugas
 - Endpoint terpisah untuk uji coba prediksi teks tanpa harus login (`/api/v1/predict`)
 - Dashboard responsif untuk desktop dan mobile
+
+> **Batasan demo:** autentikasi dan penyimpanan sesi saat ini dibuat untuk demonstrasi lokal, bukan penggunaan production atau pengelolaan data sensitif. Password masih di-hash dengan SHA-256 tanpa salt, dan sesi akan hilang saat server dimulai ulang.
 
 ## Teknologi yang Digunakan
 
